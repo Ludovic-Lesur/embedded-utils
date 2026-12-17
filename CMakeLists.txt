@@ -31,21 +31,21 @@ if(${BUILD_MODE} STREQUAL STATIC)
     
     # Compilation flags.
     add_compilation_flag(EMBEDDED_UTILS_HW_INTERFACE_ERROR_BASE_LAST "Last error base of the low level terminal interface driver." 0)
-    add_compilation_flag(EMBEDDED_UTILS_AT_DRIVER_DISABLE "Disable the AT driver." OFF)
-    add_compilation_flag(EMBEDDED_UTILS_AT_BAUD_RATE "Use a fixed baud rate if defined, otherwise the value is dynamically given." OFF)
-    add_compilation_flag(EMBEDDED_UTILS_AT_REPLY_END "Reply ending string." "\"\"")
-    add_compilation_flag(EMBEDDED_UTILS_AT_FORCE_OK "Force status printing after command success." ON)
-    add_compilation_flag(EMBEDDED_UTILS_AT_INTERNAL_COMMANDS_ENABLE "Enable AT basic commands (ping, echo, etc.)." ON)
-    add_compilation_flag(EMBEDDED_UTILS_AT_COMMANDS_LIST_SIZE "Maximum number of commands that can be registered." 32)
-    add_compilation_flag(EMBEDDED_UTILS_AT_BUFFER_SIZE "Internal RX buffer size of the AT driver." 64)
-    add_compilation_flag(EMBEDDED_UTILS_AT_BOARD_NAME "Board name." "\"name\"")
-    add_compilation_flag(EMBEDDED_UTILS_AT_HW_VERSION_MAJOR "Hardware major version." 0)
-    add_compilation_flag(EMBEDDED_UTILS_AT_HW_VERSION_MINOR "Hardware minor version." 0)
-    add_compilation_flag(EMBEDDED_UTILS_AT_SW_VERSION_MAJOR "Software major version." 0)
-    add_compilation_flag(EMBEDDED_UTILS_AT_SW_VERSION_MINOR "Software minor version." 0)
-    add_compilation_flag(EMBEDDED_UTILS_AT_SW_VERSION_INDEX "Software version index." 0)
-    add_compilation_flag(EMBEDDED_UTILS_AT_SW_VERSION_DIRTY_FLAG "Software version dirty flag." 0)
-    add_compilation_flag(EMBEDDED_UTILS_AT_SW_VERSION_ID "Software version ID." 0)
+    add_compilation_flag(EMBEDDED_UTILS_AT_SLAVE_DRIVER_DISABLE "Disable the AT slave driver." OFF)
+    add_compilation_flag(EMBEDDED_UTILS_AT_SLAVE_BAUD_RATE "Use a fixed baud rate if defined, otherwise the value is dynamically given." OFF)
+    add_compilation_flag(EMBEDDED_UTILS_AT_SLAVE_REPLY_END "Reply ending string." "\"\"")
+    add_compilation_flag(EMBEDDED_UTILS_AT_SLAVE_FORCE_OK "Force status printing after command success." ON)
+    add_compilation_flag(EMBEDDED_UTILS_AT_SLAVE_INTERNAL_COMMANDS_ENABLE "Enable AT basic commands (ping, echo, etc.)." ON)
+    add_compilation_flag(EMBEDDED_UTILS_AT_SLAVE_COMMANDS_LIST_SIZE "Maximum number of commands that can be registered." 32)
+    add_compilation_flag(EMBEDDED_UTILS_AT_SLAVE_BUFFER_SIZE "Internal RX buffer size of the AT slave driver." 64)
+    add_compilation_flag(EMBEDDED_UTILS_AT_SLAVE_BOARD_NAME "Board name." "\"name\"")
+    add_compilation_flag(EMBEDDED_UTILS_AT_SLAVE_HW_VERSION_MAJOR "Hardware major version." 0)
+    add_compilation_flag(EMBEDDED_UTILS_AT_SLAVE_HW_VERSION_MINOR "Hardware minor version." 0)
+    add_compilation_flag(EMBEDDED_UTILS_AT_SLAVE_SW_VERSION_MAJOR "Software major version." 0)
+    add_compilation_flag(EMBEDDED_UTILS_AT_SLAVE_SW_VERSION_MINOR "Software minor version." 0)
+    add_compilation_flag(EMBEDDED_UTILS_AT_SLAVE_SW_VERSION_INDEX "Software version index." 0)
+    add_compilation_flag(EMBEDDED_UTILS_AT_SLAVE_SW_VERSION_DIRTY_FLAG "Software version dirty flag." 0)
+    add_compilation_flag(EMBEDDED_UTILS_AT_SLAVE_SW_VERSION_ID "Software version ID." 0)
     add_compilation_flag(EMBEDDED_UTILS_ERROR_STACK_DEPTH "Maximum number of errors stored in stack." 32)    
     add_compilation_flag(EMBEDDED_UTILS_ERROR_STACK_SUCCESS_VALUE "Default value to store in stack when there is no error." 0)
     add_compilation_flag(EMBEDDED_UTILS_ERROR_STACK_SIGFOX "Enable specific function to import Sigfox EP library errors in stack." OFF)
@@ -89,7 +89,7 @@ endif()
 # Source files list.
 target_sources(${PROJECT_NAME}
     PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/at.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/at_slave.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/error.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/maths.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/parser.c

@@ -1,12 +1,12 @@
 /*
- * at.h
+ * at_slave.h
  *
  *  Created on: 03 nov. 2024
  *      Author: Ludo
  */
 
-#ifndef __AT_H__
-#define __AT_H__
+#ifndef __AT_SLAVE_H__
+#define __AT_SLAVE_H__
 
 #ifndef EMBEDDED_UTILS_DISABLE_FLAGS_FILE
 #include "embedded_utils_flags.h"
@@ -19,157 +19,173 @@
 /*** AT structures ***/
 
 /*!******************************************************************
- * \enum AT_status_t
- * \brief AT driver error codes.
+ * \enum AT_SLAVE_status_t
+ * \brief AT slave driver error codes.
  *******************************************************************/
 typedef enum {
     // Driver errors.
-    AT_SUCCESS = 0,
-    AT_ERROR_NULL_PARAMETER,
-    AT_ERROR_COMMANDS_LIST_FULL,
-    AT_ERROR_COMMANDS_LIST_NOT_FOUND,
-    AT_ERROR_UNKOWN_COMMAND,
-    AT_ERROR_COMMAND_EXECUTION,
+    AT_SLAVE_SUCCESS = 0,
+    AT_SLAVE_ERROR_INSTANCE,
+    AT_SLAVE_ERROR_NULL_PARAMETER,
+    AT_SLAVE_ERROR_COMMANDS_LIST_FULL,
+    AT_SLAVE_ERROR_COMMANDS_LIST_NOT_FOUND,
+    AT_SLAVE_ERROR_UNKOWN_COMMAND,
+    AT_SLAVE_ERROR_COMMAND_EXECUTION,
     // Low level drivers errors.
-    AT_ERROR_BASE_TERMINAL = ERROR_BASE_STEP,
-    AT_ERROR_BASE_PARSER = (AT_ERROR_BASE_TERMINAL + TERMINAL_ERROR_BASE_LAST),
+    AT_SLAVE_ERROR_BASE_TERMINAL = ERROR_BASE_STEP,
+    AT_SLAVE_ERROR_BASE_PARSER = (AT_SLAVE_ERROR_BASE_TERMINAL + TERMINAL_ERROR_BASE_LAST),
     // Last base value.
-    AT_ERROR_BASE_LAST = (AT_ERROR_BASE_PARSER + PARSER_ERROR_BASE_LAST)
-} AT_status_t;
+    AT_SLAVE_ERROR_BASE_LAST = (AT_SLAVE_ERROR_BASE_PARSER + PARSER_ERROR_BASE_LAST)
+} AT_SLAVE_status_t;
 
-#ifndef EMBEDDED_UTILS_AT_DRIVER_DISABLE
+#if (!(defined EMBEDDED_UTILS_AT_SLAVE_DRIVER_DISABLE) && (EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER > 0))
+
+/*** AT macros ***/
+
+#if (EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER == 1)
+#define AT_SLAVE_INSTANCE_SINGLE
+#define AT_SLAVE_INSTANCE_MULTIPLE
+#else
+#define AT_SLAVE_INSTANCE_SINGLE    uint8_t instance
+#define AT_SLAVE_INSTANCE_MULTIPLE  uint8_t instance,
+#endif
 
 /*!******************************************************************
- * \fn AT_process_callback_t
+ * \fn AT_SLAVE_process_callback_t
  * \brief AT command process callback.
  *******************************************************************/
-typedef void (*AT_process_callback_t)(void);
+typedef void (*AT_SLAVE_process_callback_t)(AT_SLAVE_INSTANCE_SINGLE);
 
 /*!******************************************************************
- * \fn AT_command_callback_t
+ * \fn AT_SLAVE_command_callback_t
  * \brief AT command execution callback.
  *******************************************************************/
-typedef AT_status_t (*AT_command_callback_t)(void);
+typedef AT_SLAVE_status_t (*AT_SLAVE_command_callback_t)(AT_SLAVE_INSTANCE_SINGLE);
 
 /*!******************************************************************
- * \struct AT_command_t
+ * \struct AT_SLAVE_command_t
  * \brief AT command structure.
  *******************************************************************/
 typedef struct {
     const char_t* syntax;
     const char_t* parameters;
     const char_t* description;
-    AT_command_callback_t callback;
-} AT_command_t;
+    AT_SLAVE_command_callback_t callback;
+} AT_SLAVE_command_t;
 
 /*!******************************************************************
- * \struct AT_configuration_t
+ * \struct AT_SLAVE_configuration_t
  * \brief AT driver configuration structure.
  *******************************************************************/
 typedef struct {
     uint8_t terminal_instance;
-#ifndef EMBEDDED_UTILS_AT_BAUD_RATE
+#ifndef EMBEDDED_UTILS_AT_SLAVE_BAUD_RATE
     uint32_t terminal_baud_rate;
 #endif
-    AT_process_callback_t process_callback;
-} AT_configuration_t;
+    AT_SLAVE_process_callback_t process_callback;
+} AT_SLAVE_configuration_t;
 
 /*** AT functions ***/
 
 /*!******************************************************************
- * \fn AT_status_t AT_init(AT_configuration_t* configuration, PARSER_context_t** parser_context_ptr)
+ * \fn AT_SLAVE_status_t AT_SLAVE_init(AT_SLAVE_INSTANCE_MULTIPLE AT_SLAVE_configuration_t* configuration, PARSER_context_t** parser_context_ptr)
  * \brief Initialize AT command manager.
+ * \param[in]   instance: AT instance to use.
  * \param[in]   configuration: Pointer to the AT configuration structure.
  * \param[out]  parser_context_ptr: Pointer which will be set to the internal AT parser.
  * \retval      Function execution status.
  *******************************************************************/
-AT_status_t AT_init(AT_configuration_t* configuration, PARSER_context_t** parser_context_ptr);
+AT_SLAVE_status_t AT_SLAVE_init(AT_SLAVE_INSTANCE_MULTIPLE AT_SLAVE_configuration_t* configuration, PARSER_context_t** parser_context_ptr);
 
 /*!******************************************************************
- * \fn AT_status_t AT_de_init(void)
+ * \fn AT_SLAVE_status_t AT_SLAVE_de_init(AT_SLAVE_INSTANCE_SINGLE)
  * \brief Release AT command manager.
- * \param[in]   none
+ * \param[in]   instance: AT instance to use.
  * \param[out]  none
  * \retval      Function execution status.
  *******************************************************************/
-AT_status_t AT_de_init(void);
+AT_SLAVE_status_t AT_SLAVE_de_init(AT_SLAVE_INSTANCE_SINGLE);
 
 /*!******************************************************************
- * \fn AT_status_t AT_process(uint8_t instance)
+ * \fn AT_SLAVE_status_t AT_SLAVE_process(AT_SLAVE_INSTANCE_SINGLE)
  * \brief Process AT command driver.
  * \param[in]   none
  * \param[out]  none
  * \retval      Function execution status.
  *******************************************************************/
-AT_status_t AT_process(void);
+AT_SLAVE_status_t AT_SLAVE_process(AT_SLAVE_INSTANCE_SINGLE);
 
 /*!******************************************************************
- * \fn AT_status_t AT_register_command(const AT_command_t* command)
+ * \fn AT_SLAVE_status_t AT_SLAVE_register_command(AT_SLAVE_INSTANCE_MULTIPLE const AT_SLAVE_command_t* command)
  * \brief Register an AT command.
+ * \param[in]   instance: AT instance to use.
  * \param[in]   command: Pointer to the command to register.
  * \param[out]  none
  * \retval      Function execution status.
  *******************************************************************/
-AT_status_t AT_register_command(const AT_command_t* command);
+AT_SLAVE_status_t AT_SLAVE_register_command(AT_SLAVE_INSTANCE_MULTIPLE const AT_SLAVE_command_t* command);
 
 /*!******************************************************************
- * \fn AT_status_t AT_unregister_command(const AT_command_t* command)
+ * \fn AT_SLAVE_status_t AT_SLAVE_unregister_command(AT_SLAVE_INSTANCE_MULTIPLE const AT_SLAVE_command_t* command)
  * \brief Unregister an AT command.
+ * \param[in]   instance: AT instance to use.
  * \param[in]   command: Pointer to the command to unregister.
  * \param[out]  none
  * \retval      Function execution status.
  *******************************************************************/
-AT_status_t AT_unregister_command(const AT_command_t* command);
+AT_SLAVE_status_t AT_SLAVE_unregister_command(AT_SLAVE_INSTANCE_MULTIPLE const AT_SLAVE_command_t* command);
 
 /*!******************************************************************
- * \fn void AT_reply_add_string(char_t* str)
+ * \fn void AT_SLAVE_reply_add_string(AT_SLAVE_INSTANCE_MULTIPLE char_t* str)
  * \brief Add a message to the reply buffer.
  * \param[in]   str: null-terminated string to print.
  * \param[out]  none
  * \retval      none
  *******************************************************************/
-void AT_reply_add_string(char_t* str);
+void AT_SLAVE_reply_add_string(AT_SLAVE_INSTANCE_MULTIPLE char_t* str);
 
 /*!******************************************************************
- * \fn void AT_reply_add_integer(int32_t value, STRING_format_t format, uint8_t print_prefix)
+ * \fn void AT_SLAVE_reply_add_integer(AT_SLAVE_INSTANCE_MULTIPLE int32_t value, STRING_format_t format, uint8_t print_prefix)
  * \brief Add an integer to the reply buffer.
+ * \param[in]   instance: AT instance to use.
  * \param[in]   value: Integer to print.
  * \param[in]   format: Format of the output string.
  * \param[in]   print_prefix: Print the base prefix if non zero.
  * \param[out]  none
  * \retval      none
  *******************************************************************/
-void AT_reply_add_integer(int32_t value, STRING_format_t format, uint8_t print_prefix);
+void AT_SLAVE_reply_add_integer(AT_SLAVE_INSTANCE_MULTIPLE int32_t value, STRING_format_t format, uint8_t print_prefix);
 
 /*!******************************************************************
- * \fn void AT_reply_add_byte_array(uint8_t instance, uint8_t* data, uint32_t data_size_bytes, uint8_t print_prefix)
+ * \fn void AT_SLAVE_reply_add_byte_array(AT_SLAVE_INSTANCE_MULTIPLE uint8_t instance, uint8_t* data, uint32_t data_size_bytes, uint8_t print_prefix)
  * \brief Add a byte array to the reply buffer.
+ * \param[in]   instance: AT instance to use.
  * \param[in]   data: Byte array to print.
  * \param[in]   data_size_bytes: Size of the input byte array.
  * \param[in]   print_prefix: Print the base prefix if non zero.
  * \param[out]  none
  * \retval      none
  *******************************************************************/
-void AT_reply_add_byte_array(uint8_t* data, uint32_t data_size_bytes, uint8_t print_prefix);
+void AT_SLAVE_reply_add_byte_array(AT_SLAVE_INSTANCE_MULTIPLE uint8_t* data, uint32_t data_size_bytes, uint8_t print_prefix);
 
 /*!******************************************************************
- * \fn void AT_reply_send(void)
+ * \fn void AT_SLAVE_reply_send(AT_SLAVE_INSTANCE_SINGLE)
  * \brief Send the reply buffer.
- * \param[in]   none
+ * \param[in]   instance: AT instance to use.
  * \param[out]  none
  * \retval      none
  *******************************************************************/
-void AT_reply_send(void);
+void AT_SLAVE_reply_send(AT_SLAVE_INSTANCE_SINGLE);
 
 /*******************************************************************/
-#define AT_exit_error(base) { ERROR_check_exit(at_status, AT_SUCCESS, base) }
+#define AT_SLAVE_exit_error(base) { ERROR_check_exit(at_slave_status, AT_SLAVE_SUCCESS, base) }
 
 /*******************************************************************/
-#define AT_stack_error(base) { ERROR_check_stack(at_status, AT_SUCCESS, base) }
+#define AT_SLAVE_stack_error(base) { ERROR_check_stack(at_slave_status, AT_SLAVE_SUCCESS, base) }
 
 /*******************************************************************/
-#define AT_stack_exit_error(base, code) { ERROR_check_stack_exit(at_status, AT_SUCCESS, base, code) }
+#define AT_SLAVE_stack_exit_error(base, code) { ERROR_check_stack_exit(at_slave_status, AT_SLAVE_SUCCESS, base, code) }
 
-#endif /* EMBEDDED_UTILS_AT_DRIVER_DISABLE */
+#endif /* EMBEDDED_UTILS_AT_SLAVE_DRIVER_DISABLE */
 
-#endif /* __AT_H__ */
+#endif /* __AT_SLAVE_H__ */
