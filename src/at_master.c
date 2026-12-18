@@ -312,6 +312,7 @@ errors:
     return status;
 }
 
+#ifdef EMBEDDED_UTILS_TERMINAL_MODE_BUS
 /*******************************************************************/
 AT_MASTER_status_t AT_MASTER_set_destination_address(AT_MASTER_INSTANCE_MULTIPLE uint8_t destination_address) {
     // Local variables.
@@ -323,6 +324,7 @@ AT_MASTER_status_t AT_MASTER_set_destination_address(AT_MASTER_INSTANCE_MULTIPLE
 errors:
     return status;
 }
+#endif
 
 /*** AT MASTER compilation flags check ***/
 
