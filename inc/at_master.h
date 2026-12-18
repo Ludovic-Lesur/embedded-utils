@@ -65,22 +65,22 @@ typedef struct {
 } AT_MASTER_command_t;
 
 /*!******************************************************************
- * \enum AT_MASTER_reply_type_t
- * \brief AT reply type.
+ * \enum AT_MASTER_data_type_t
+ * \brief AT read data type.
  *******************************************************************/
 typedef enum {
-    AT_MASTER_REPLY_TYPE_OK = 0,
-    AT_MASTER_REPLY_TYPE_VALUE,
-    AT_MASTER_REPLY_TYPE_BYTE_ARRAY,
-    AT_MASTER_REPLY_TYPE_LAST
-} AT_MASTER_reply_type_t;
+    AT_MASTER_DATA_TYPE_OK = 0,
+    AT_MASTER_DATA_TYPE_VALUE,
+    AT_MASTER_DATA_TYPE_BYTE_ARRAY,
+    AT_MASTER_DATA_TYPE_LAST
+} AT_MASTER_data_type_t;
 
 /*!******************************************************************
  * \struct AT_MASTER_data_t
  * \brief AT read data structure.
  *******************************************************************/
 typedef struct {
-    AT_MASTER_reply_type_t type;
+    AT_MASTER_data_type_t type;
     // Fields for value type.
     STRING_format_t format;
     int32_t* value;

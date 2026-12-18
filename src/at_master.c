@@ -197,14 +197,15 @@ static AT_MASTER_status_t _AT_MASTER_wait_reply(AT_MASTER_INSTANCE_MULTIPLE AT_M
                     separator = (idx == (data_size - 1)) ? STRING_CHAR_NULL : STRING_CHAR_COMMA;
                     // Check type.
                     switch (data[idx].type) {
-                    case AT_MASTER_REPLY_TYPE_OK:
+                    case AT_MASTER_DATA_TYPE_OK:
                         // Compare to reference string.
                         parser_status = PARSER_compare(&AT_MASTER_CTX.reply[AT_MASTER_CTX.reply_read_idx].parser, PARSER_MODE_STRICT, AT_MASTER_REPLY_OK);
                         break;
-                    case AT_MASTER_REPLY_TYPE_VALUE:
+                    case AT_MASTER_DATA_TYPE_VALUE:
+                        // Parse value.
                         parser_status = PARSER_get_parameter(&AT_MASTER_CTX.reply[AT_MASTER_CTX.reply_read_idx].parser, data[idx].format, separator, data[idx].value);
                         break;
-                    case AT_MASTER_REPLY_TYPE_BYTE_ARRAY:
+                    case AT_MASTER_DATA_TYPE_BYTE_ARRAY:
                         // Parse byte array.
                         parser_status = PARSER_get_byte_array(&AT_MASTER_CTX.reply[AT_MASTER_CTX.reply_read_idx].parser, separator, data[idx].maximum_size, data[idx].exact_size, data[idx].byte_array, data[idx].extracted_size);
                         break;
