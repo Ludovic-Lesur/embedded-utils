@@ -535,6 +535,20 @@ errors:
 }
 
 /*******************************************************************/
+AT_SLAVE_status_t AT_SLAVE_delay_milliseconds(AT_SLAVE_INSTANCE_MULTIPLE uint32_t delay_ms) {
+    // Local variables.
+    AT_SLAVE_status_t status = AT_SLAVE_SUCCESS;
+    TERMINAL_status_t terminal_status = TERMINAL_SUCCESS;
+    // Check instance.
+    AT_SLAVE_EXIT_INSTANCE();
+    // Perform delay.
+    terminal_status = TERMINAL_delay_milliseconds(AT_SLAVE_CTX.terminal_instance, delay_ms);
+    TERMINAL_exit_error(AT_SLAVE_ERROR_BASE_TERMINAL);
+errors:
+    return status;
+}
+
+/*******************************************************************/
 void AT_SLAVE_reply_add_string(AT_SLAVE_INSTANCE_MULTIPLE char_t* str) {
     // Check instance.
     AT_SLAVE_EXIT_INSTANCE();

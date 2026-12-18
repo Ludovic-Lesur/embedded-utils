@@ -39,9 +39,17 @@ typedef enum {
 #if (EMBEDDED_UTILS_AT_MASTER_INSTANCES_NUMBER == 1)
 #define AT_MASTER_INSTANCE_SINGLE
 #define AT_MASTER_INSTANCE_MULTIPLE
+#define AT_MASTER_INIT(c)                       AT_MASTER_init(c)
+#define AT_MASTER_DE_INIT()                     AT_MASTER_de_init()
+#define AT_MASTER_SEND_COMMAND(c, d, s, r)      AT_MASTER_send_command(c, d, s, r)
+#define AT_MASTER_SET_DESTINATION_ADDRESS(a)    AT_MASTER_set_destination_address(a)
 #else
-#define AT_MASTER_INSTANCE_SINGLE       uint8_t instance
-#define AT_MASTER_INSTANCE_MULTIPLE     uint8_t instance,
+#define AT_MASTER_INSTANCE_SINGLE               uint8_t instance
+#define AT_MASTER_INSTANCE_MULTIPLE             uint8_t instance,
+#define AT_MASTER_INIT(c)                       AT_MASTER_init(AT_MASTER_INSTANCE, c)
+#define AT_MASTER_DE_INIT()                     AT_MASTER_de_init(AT_MASTER_INSTANCE)
+#define AT_MASTER_SEND_COMMAND(c, d, s, r)      AT_MASTER_send_command(AT_MASTER_INSTANCE, c, d, s, r)
+#define AT_MASTER_SET_DESTINATION_ADDRESS(a)    AT_MASTER_set_destination_address(AT_MASTER_INSTANCE, a)
 #endif
 
 /*!******************************************************************

@@ -45,9 +45,29 @@ typedef enum {
 #if (EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER == 1)
 #define AT_SLAVE_INSTANCE_SINGLE
 #define AT_SLAVE_INSTANCE_MULTIPLE
+#define AT_SLAVE_INIT(c, p)                     AT_SLAVE_init(c, p)
+#define AT_SLAVE_DE_INIT()                      AT_SLAVE_de_init()
+#define AT_SLAVE_PROCESS()                      AT_SLAVE_process()
+#define AT_SLAVE_REGISTER_COMMAND(c)            AT_SLAVE_register_command(c)
+#define AT_SLAVE_UNREGISTER_COMMAND(c)          AT_SLAVE_unregister_command(c)
+#define AT_SLAVE_DELAY_MILLISECONDS(d)          AT_SLAVE_delay_milliseconds(d)
+#define AT_SLAVE_REPLY_ADD_STRING(s)            AT_SLAVE_reply_add_string(s)
+#define AT_SLAVE_REPLY_ADD_INTEGER(v, f, p)     AT_SLAVE_reply_add_integer(v, f, p)
+#define AT_SLAVE_REPLY_BYTE_ARRAY(d, s, p)      AT_SLAVE_reply_add_byte_array(d, s, p)
+#define AT_SLAVE_REPLY_SEND()                   AT_SLAVE_reply_send()
 #else
-#define AT_SLAVE_INSTANCE_SINGLE    uint8_t instance
-#define AT_SLAVE_INSTANCE_MULTIPLE  uint8_t instance,
+#define AT_SLAVE_INSTANCE_SINGLE                int8_t instance
+#define AT_SLAVE_INSTANCE_MULTIPLE              uint8_t instance,
+#define AT_SLAVE_INIT(c, p)                     AT_SLAVE_init(AT_SLAVE_INSTANCE, c, p)
+#define AT_SLAVE_DE_INIT()                      AT_SLAVE_de_init(AT_SLAVE_INSTANCE)
+#define AT_SLAVE_PROCESS()                      AT_SLAVE_process(AT_SLAVE_INSTANCE)
+#define AT_SLAVE_REGISTER_COMMAND(c)            AT_SLAVE_register_command(AT_SLAVE_INSTANCE, c)
+#define AT_SLAVE_UNREGISTER_COMMAND(c)          AT_SLAVE_unregister_command(AT_SLAVE_INSTANCE, c)
+#define AT_SLAVE_DELAY_MILLISECONDS(d)          AT_SLAVE_delay_milliseconds(AT_SLAVE_INSTANCE, d)
+#define AT_SLAVE_REPLY_ADD_STRING(s)            AT_SLAVE_reply_add_string(AT_SLAVE_INSTANCE, s)
+#define AT_SLAVE_REPLY_ADD_INTEGER(v, f, p)     AT_SLAVE_reply_add_integer(AT_SLAVE_INSTANCE, v, f, p)
+#define AT_SLAVE_REPLY_BYTE_ARRAY(d, s, p)      AT_SLAVE_reply_add_byte_array(AT_SLAVE_INSTANCE, d, s, p)
+#define AT_SLAVE_REPLY_SEND()                   AT_SLAVE_reply_send(AT_SLAVE_INSTANCE)
 #endif
 
 /*!******************************************************************
@@ -134,6 +154,16 @@ AT_SLAVE_status_t AT_SLAVE_register_command(AT_SLAVE_INSTANCE_MULTIPLE const AT_
  * \retval      Function execution status.
  *******************************************************************/
 AT_SLAVE_status_t AT_SLAVE_unregister_command(AT_SLAVE_INSTANCE_MULTIPLE const AT_SLAVE_command_t* command);
+
+/*!******************************************************************
+ * \fn AT_SLAVE_status_t AT_SLAVE_delay_milliseconds(AT_SLAVE_INSTANCE_MULTIPLE uint32_t delay_ms)
+ * \brief Delay function.
+ * \param[in]   instance: AT instance to use.
+ * \param[in]   delay_ms: Delay to wait in ms.
+ * \param[out]  none
+ * \retval      Function execution status.
+ *******************************************************************/
+AT_SLAVE_status_t AT_SLAVE_delay_milliseconds(AT_SLAVE_INSTANCE_MULTIPLE uint32_t delay_ms);
 
 /*!******************************************************************
  * \fn void AT_SLAVE_reply_add_string(AT_SLAVE_INSTANCE_MULTIPLE char_t* str)
