@@ -16,7 +16,7 @@
 #include "terminal.h"
 #include "types.h"
 
-/*** AT structures ***/
+/*** AT SLAVE structures ***/
 
 /*!******************************************************************
  * \enum AT_SLAVE_status_t
@@ -40,7 +40,7 @@ typedef enum {
 
 #if (!(defined EMBEDDED_UTILS_AT_SLAVE_DRIVER_DISABLE) && (EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER > 0))
 
-/*** AT macros ***/
+/*** AT SLAVE macros ***/
 
 #if (EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER == 1)
 #define AT_SLAVE_INSTANCE_SINGLE
@@ -63,17 +63,6 @@ typedef void (*AT_SLAVE_process_callback_t)(AT_SLAVE_INSTANCE_SINGLE);
 typedef AT_SLAVE_status_t (*AT_SLAVE_command_callback_t)(AT_SLAVE_INSTANCE_SINGLE);
 
 /*!******************************************************************
- * \struct AT_SLAVE_command_t
- * \brief AT command structure.
- *******************************************************************/
-typedef struct {
-    const char_t* syntax;
-    const char_t* parameters;
-    const char_t* description;
-    AT_SLAVE_command_callback_t callback;
-} AT_SLAVE_command_t;
-
-/*!******************************************************************
  * \struct AT_SLAVE_configuration_t
  * \brief AT driver configuration structure.
  *******************************************************************/
@@ -85,11 +74,22 @@ typedef struct {
     AT_SLAVE_process_callback_t process_callback;
 } AT_SLAVE_configuration_t;
 
-/*** AT functions ***/
+/*!******************************************************************
+ * \struct AT_SLAVE_command_t
+ * \brief AT command structure.
+ *******************************************************************/
+typedef struct {
+    const char_t* syntax;
+    const char_t* parameters;
+    const char_t* description;
+    AT_SLAVE_command_callback_t callback;
+} AT_SLAVE_command_t;
+
+/*** AT SLAVE functions ***/
 
 /*!******************************************************************
  * \fn AT_SLAVE_status_t AT_SLAVE_init(AT_SLAVE_INSTANCE_MULTIPLE AT_SLAVE_configuration_t* configuration, PARSER_context_t** parser_context_ptr)
- * \brief Initialize AT command manager.
+ * \brief Initialize AT command slave.
  * \param[in]   instance: AT instance to use.
  * \param[in]   configuration: Pointer to the AT configuration structure.
  * \param[out]  parser_context_ptr: Pointer which will be set to the internal AT parser.
@@ -99,7 +99,7 @@ AT_SLAVE_status_t AT_SLAVE_init(AT_SLAVE_INSTANCE_MULTIPLE AT_SLAVE_configuratio
 
 /*!******************************************************************
  * \fn AT_SLAVE_status_t AT_SLAVE_de_init(AT_SLAVE_INSTANCE_SINGLE)
- * \brief Release AT command manager.
+ * \brief Release AT command slave.
  * \param[in]   instance: AT instance to use.
  * \param[out]  none
  * \retval      Function execution status.
@@ -108,7 +108,7 @@ AT_SLAVE_status_t AT_SLAVE_de_init(AT_SLAVE_INSTANCE_SINGLE);
 
 /*!******************************************************************
  * \fn AT_SLAVE_status_t AT_SLAVE_process(AT_SLAVE_INSTANCE_SINGLE)
- * \brief Process AT command driver.
+ * \brief Process AT command slave.
  * \param[in]   none
  * \param[out]  none
  * \retval      Function execution status.

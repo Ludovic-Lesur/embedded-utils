@@ -28,7 +28,8 @@ typedef enum {
     TERMINAL_ERROR_INSTANCE,
     // Low level drivers errors.
     TERMINAL_ERROR_HW_FUNCTION_NOT_IMPLEMENTED,
-    TERMINAL_ERROR_BASE_STRING = ERROR_BASE_STEP,
+    TERMINAL_ERROR_BASE_DELAY = ERROR_BASE_STEP,
+    TERMINAL_ERROR_BASE_STRING = (TERMINAL_ERROR_BASE_DELAY + EMBEDDED_UTILS_DELAY_ERROR_BASE_LAST),
     TERMINAL_ERROR_BASE_HW_INTERFACE = (TERMINAL_ERROR_BASE_STRING + STRING_ERROR_BASE_LAST),
     // Last base value.
     TERMINAL_ERROR_BASE_LAST = (TERMINAL_ERROR_BASE_HW_INTERFACE + EMBEDDED_UTILS_HW_INTERFACE_ERROR_BASE_LAST)
@@ -136,7 +137,7 @@ TERMINAL_status_t TERMINAL_tx_buffer_send(uint8_t instance);
 
 #ifdef EMBEDDED_UTILS_TERMINAL_MODE_BUS
 /*!******************************************************************
- * \fn void TERMINAL_set_destination_address(uint8_t instance, uint8_t destination_address)
+ * \fn TERMINAL_status_t TERMINAL_set_destination_address(uint8_t instance, uint8_t destination_address)
  * \brief Set destination address.
  * \param[in]   instance: Terminal instance to use.
  * \param[in]   destination_address: Address to use when printing the buffer.
@@ -144,6 +145,18 @@ TERMINAL_status_t TERMINAL_tx_buffer_send(uint8_t instance);
  * \retval      Function execution status.
  *******************************************************************/
 TERMINAL_status_t TERMINAL_set_destination_address(uint8_t instance, uint8_t destination_address);
+#endif
+
+#if (!(defined EMBEDDED_UTILS_AT_MASTER_DRIVER_DISABLE) && (EMBEDDED_UTILS_AT_MASTER_INSTANCES_NUMBER > 0))
+/*!******************************************************************
+ * \fn TERMINAL_status_t TERMINAL_delay_milliseconds(uint8_t instance, uint32_t delay_ms)
+ * \brief Set destination address.
+ * \param[in]   instance: Terminal instance to use.
+ * \param[in]   delay_ms: Delay to wait in ms.
+ * \param[out]  none
+ * \retval      Function execution status.
+ *******************************************************************/
+TERMINAL_status_t TERMINAL_delay_milliseconds(uint8_t instance, uint32_t delay_ms);
 #endif
 
 /*******************************************************************/

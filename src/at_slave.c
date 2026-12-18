@@ -17,7 +17,7 @@
 
 #if (!(defined EMBEDDED_UTILS_AT_SLAVE_DRIVER_DISABLE) && (EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER > 0))
 
-/*** AT local macros ***/
+/*** AT SLAVE local macros ***/
 
 #define AT_SLAVE_INSTANCES_NUMBER_MAX       2
 
@@ -29,10 +29,10 @@
 
 #if (EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER == 1)
 #define AT_SLAVE_CTX                        at_slave_ctx
+#define AT_SLAVE_IRQ_CALLBACK               &_AT_SLAVE_rx_irq_callback
 #define AT_SLAVE_REPLY_ADD_STRING(s)        AT_SLAVE_reply_add_string(s)
 #define AT_SLAVE_REPLY_ADD_INTEGER(v, f, p) AT_SLAVE_reply_add_integer(v, f, p)
 #define AT_SLAVE_REPLY_SEND()               AT_SLAVE_reply_send()
-#define AT_SLAVE_IRQ_CALLBACK               _AT_SLAVE_rx_irq_callback
 #define AT_SLAVE_PROCESS_CALLBACK()         AT_SLAVE_CTX.process_callback()
 #define AT_SLAVE_REGISTER_COMMAND(c)        AT_SLAVE_register_command(c)
 #define AT_SLAVE_COMMAND_CALLBACK()         callback()
@@ -41,10 +41,10 @@
 #define AT_SLAVE_PRINT_ERROR(s)             _AT_print_error(s)
 #else
 #define AT_SLAVE_CTX                        at_slave_ctx[instance]
+#define AT_SLAVE_IRQ_CALLBACK               AT_SLAVE_RX_IRQ_CALLBACK[instance]
 #define AT_SLAVE_REPLY_ADD_STRING(s)        AT_SLAVE_reply_add_string(instance, s)
 #define AT_SLAVE_REPLY_ADD_INTEGER(v, f, p) AT_SLAVE_reply_add_integer(instance, v, f, p)
 #define AT_SLAVE_REPLY_SEND()               AT_SLAVE_reply_send(instance)
-#define AT_SLAVE_IRQ_CALLBACK               AT_SLAVE_RX_IRQ_CALLBACK[instance]
 #define AT_SLAVE_PROCESS_CALLBACK()         AT_SLAVE_CTX.process_callback(instance)
 #define AT_SLAVE_REGISTER_COMMAND(c)        AT_SLAVE_register_command(instance, c)
 #define AT_SLAVE_COMMAND_CALLBACK()         callback(instance)
@@ -59,7 +59,7 @@
 #define AT_SLAVE_BAUD_RATE                  (configuration->terminal_baud_rate)
 #endif
 
-/*** AT local structures ***/
+/*** AT SLAVE local structures ***/
 
 /*******************************************************************/
 typedef union {
@@ -86,7 +86,7 @@ typedef struct {
     PARSER_context_t parser;
 } AT_SLAVE_context_t;
 
-/*** AT local functions declaration ***/
+/*** AT SLAVE local functions declaration ***/
 
 #if (EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER > 1)
 static void _AT_SLAVE_0_rx_irq_callback(uint8_t data);
@@ -98,7 +98,7 @@ static AT_SLAVE_status_t _AT_SLAVE_print_error_stack(AT_SLAVE_INSTANCE_SINGLE);
 static AT_SLAVE_status_t _AT_SLAVE_print_informations(AT_SLAVE_INSTANCE_SINGLE);
 #endif
 
-/*** AT local global variables ***/
+/*** AT SLAVE local global variables ***/
 
 #ifdef EMBEDDED_UTILS_AT_SLAVE_INTERNAL_COMMANDS_ENABLE
 static const AT_SLAVE_command_t AT_SLAVE_INTERNAL_COMMANDS_LIST[] = {
@@ -136,7 +136,7 @@ static AT_SLAVE_context_t at_slave_ctx[EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER]
 static TERMINAL_rx_irq_cb_t AT_SLAVE_RX_IRQ_CALLBACK[AT_SLAVE_INSTANCES_NUMBER_MAX] = { &_AT_SLAVE_0_rx_irq_callback, &_AT_SLAVE_1_rx_irq_callback };
 #endif
 
-/*** AT local functions ***/
+/*** AT SLAVE local functions ***/
 
 #if (EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER == 1)
 
@@ -572,10 +572,10 @@ void AT_SLAVE_reply_send(AT_SLAVE_INSTANCE_SINGLE) {
 #endif
 }
 
-/*** AT compilation flags check ***/
+/*** AT SLAVE compilation flags check ***/
 
 #if (EMBEDDED_UTILS_TERMINAL_INSTANCES_NUMBER == 0)
-#error "embedded-utils: Terminal instance missing for AT driver"
+#error "embedded-utils: Terminal instance missing for AT slave driver"
 #endif
 #if (EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER > AT_SLAVE_INSTANCES_NUMBER_MAX)
 #error "embedded-utils: AT slave driver only supports 2 instances"

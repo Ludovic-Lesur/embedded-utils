@@ -78,4 +78,16 @@ TERMINAL_status_t __attribute__((weak)) TERMINAL_HW_set_destination_address(uint
 }
 #endif
 
+#if (!(defined EMBEDDED_UTILS_AT_MASTER_DRIVER_DISABLE) && (EMBEDDED_UTILS_AT_MASTER_INSTANCES_NUMBER > 0))
+/*******************************************************************/
+TERMINAL_status_t __attribute__((weak)) TERMINAL_HW_delay_milliseconds(uint8_t instance, uint32_t delay_ms) {
+    // Local variables.
+    TERMINAL_status_t status = TERMINAL_ERROR_HW_FUNCTION_NOT_IMPLEMENTED;
+    /* To be implemented */
+    UNUSED(instance);
+    UNUSED(delay_ms);
+    return status;
+}
+#endif
+
 #endif /* EMBEDDED_UTILS_TERMINAL_DRIVER_DISABLE */
