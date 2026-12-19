@@ -181,7 +181,6 @@ errors:
 }
 #endif
 
-#if (!(defined EMBEDDED_UTILS_AT_MASTER_DRIVER_DISABLE) && (EMBEDDED_UTILS_AT_MASTER_INSTANCES_NUMBER > 0))
 /*******************************************************************/
 TERMINAL_status_t TERMINAL_delay_milliseconds(uint8_t instance, uint32_t delay_ms) {
     // Local variables.
@@ -194,6 +193,5 @@ TERMINAL_status_t TERMINAL_delay_milliseconds(uint8_t instance, uint32_t delay_m
 errors:
     return status;
 }
-#endif
 
 #endif /* EMBEDDED_UTILS_TERMINAL_DRIVER_DISABLE */

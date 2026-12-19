@@ -147,7 +147,6 @@ TERMINAL_status_t TERMINAL_tx_buffer_send(uint8_t instance);
 TERMINAL_status_t TERMINAL_set_destination_address(uint8_t instance, uint8_t destination_address);
 #endif
 
-#if (!(defined EMBEDDED_UTILS_AT_MASTER_DRIVER_DISABLE) && (EMBEDDED_UTILS_AT_MASTER_INSTANCES_NUMBER > 0))
 /*!******************************************************************
  * \fn TERMINAL_status_t TERMINAL_delay_milliseconds(uint8_t instance, uint32_t delay_ms)
  * \brief Set destination address.
@@ -157,7 +156,6 @@ TERMINAL_status_t TERMINAL_set_destination_address(uint8_t instance, uint8_t des
  * \retval      Function execution status.
  *******************************************************************/
 TERMINAL_status_t TERMINAL_delay_milliseconds(uint8_t instance, uint32_t delay_ms);
-#endif
 
 /*******************************************************************/
 #define TERMINAL_exit_error(base) { ERROR_check_exit(terminal_status, TERMINAL_SUCCESS, base) }

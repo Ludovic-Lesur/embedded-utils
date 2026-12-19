@@ -79,7 +79,6 @@ TERMINAL_status_t TERMINAL_HW_write(uint8_t instance, uint8_t* data, uint32_t da
 TERMINAL_status_t TERMINAL_HW_set_destination_address(uint8_t instance, uint8_t destination_address);
 #endif
 
-#if (!(defined EMBEDDED_UTILS_AT_MASTER_DRIVER_DISABLE) && (EMBEDDED_UTILS_AT_MASTER_INSTANCES_NUMBER > 0))
 /*!******************************************************************
  * \fn TERMINAL_status_t TERMINAL_HW_delay_milliseconds(uint8_t instance, uint32_t delay_ms)
  * \brief Delay function.
@@ -88,7 +87,6 @@ TERMINAL_status_t TERMINAL_HW_set_destination_address(uint8_t instance, uint8_t 
  * \retval      Function execution status.
  *******************************************************************/
 TERMINAL_status_t TERMINAL_HW_delay_milliseconds(uint8_t instance, uint32_t delay_ms);
-#endif
 
 #endif /* EMBEDDED_UTILS_TERMINAL_DRIVER_DISABLE */
 
