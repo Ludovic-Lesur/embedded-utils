@@ -74,7 +74,8 @@ typedef struct {
  *******************************************************************/
 typedef struct {
     char_t* syntax;
-    uint32_t timeout_ms;
+    uint32_t reply_timeout_ms;
+    uint32_t sequence_timeout_ms;
 } AT_MASTER_command_t;
 
 /*!******************************************************************

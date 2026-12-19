@@ -553,8 +553,7 @@ void AT_SLAVE_reply_add_byte_array(AT_SLAVE_INSTANCE_MULTIPLE uint8_t* data, uin
 void AT_SLAVE_reply_send(AT_SLAVE_INSTANCE_SINGLE) {
     // Check instance.
     AT_SLAVE_EXIT_INSTANCE();
-    // Add the ending marker.
-    TERMINAL_tx_buffer_add_string(AT_SLAVE_CTX.terminal_instance, EMBEDDED_UTILS_AT_SLAVE_REPLY_END);
+    // Send buffer.
     TERMINAL_tx_buffer_send(AT_SLAVE_CTX.terminal_instance);
     TERMINAL_tx_buffer_flush(AT_SLAVE_CTX.terminal_instance);
 #ifndef EMBEDDED_UTILS_AT_SLAVE_FORCE_OK

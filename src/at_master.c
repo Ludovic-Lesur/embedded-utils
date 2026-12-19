@@ -228,7 +228,7 @@ static AT_MASTER_status_t _AT_MASTER_wait_reply(AT_MASTER_INSTANCE_MULTIPLE AT_M
             AT_MASTER_CTX.reply_read_idx = (uint8_t) ((AT_MASTER_CTX.reply_read_idx + 1) % EMBEDDED_UTILS_AT_MASTER_BUFFER_DEPTH);
         }
         // Exit if timeout.
-        if (reply_time_ms > (command->timeout_ms)) {
+        if (reply_time_ms > (command->reply_timeout_ms)) {
             // Set status to timeout if none reply has been received, otherwise the parser error code is returned.
             if (reply_count == 0) {
                 reply_status->reply_timeout = 1;
@@ -238,7 +238,7 @@ static AT_MASTER_status_t _AT_MASTER_wait_reply(AT_MASTER_INSTANCE_MULTIPLE AT_M
             }
             break;
         }
-        if (sequence_time_ms > EMBEDDED_UTILS_AT_MASTER_SEQUENCE_TIMEOUT_MS) {
+        if (sequence_time_ms > (command->sequence_timeout_ms)) {
             // Set status to timeout in any case.
             reply_status->sequence_timeout = 1;
             break;
@@ -304,9 +304,6 @@ AT_MASTER_status_t AT_MASTER_send_command(AT_MASTER_INSTANCE_MULTIPLE AT_MASTER_
     terminal_status = TERMINAL_tx_buffer_flush(AT_MASTER_CTX.terminal_instance);
     TERMINAL_exit_error(AT_MASTER_ERROR_BASE_TERMINAL);
     terminal_status = TERMINAL_tx_buffer_add_string(AT_MASTER_CTX.terminal_instance, (command->syntax));
-    TERMINAL_exit_error(AT_MASTER_ERROR_BASE_TERMINAL);
-    // Add ending marker.
-    terminal_status = TERMINAL_tx_buffer_add_string(AT_MASTER_CTX.terminal_instance, EMBEDDED_UTILS_AT_MASTER_COMMAND_END);
     TERMINAL_exit_error(AT_MASTER_ERROR_BASE_TERMINAL);
     // Reset replies.
     AT_MASTER_FLUSH_REPLIES();

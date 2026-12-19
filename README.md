@@ -14,13 +14,18 @@ The driver relies on:
 |:---:|:---:|:---:|
 | `EMBEDDED_UTILS_DISABLE_FLAGS_FILE` | `defined` / `undefined` | Disable the `embedded_utils_flags.h` header file inclusion when compilation flags are given in the project settings or by command line. |
 | `EMBEDDED_UTILS_HW_INTERFACE_ERROR_BASE_LAST` | `<value>` | Last error base of the low level terminal interface driver. |
+| `EMBEDDED_UTILS_AT_MASTER_DRIVER_DISABLE` | `defined` / `undefined` | Disable the AT master driver. |
+| `EMBEDDED_UTILS_AT_MASTER_INSTANCES_NUMBER` | `<value>` | Number of AT master instances to use. |
+| `EMBEDDED_UTILS_AT_MASTER_BAUD_RATE` | `<value>` | Use a fixed baud rate if defined, otherwise the value is dynamically given. |
+| `EMBEDDED_UTILS_AT_MASTER_BUFFER_SIZE` `<value>` | Internal RX buffer size of the AT master driver. |
+| `EMBEDDED_UTILS_AT_MASTER_BUFFER_DEPTH` `<value>` | Internal RX buffer depth of the AT master driver. |
 | `EMBEDDED_UTILS_AT_SLAVE_DRIVER_DISABLE` | `defined` / `undefined` | Disable the AT slave driver. |
+| `EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER` | `<value>` | Number of AT slave instances to use. |
 | `EMBEDDED_UTILS_AT_SLAVE_BAUD_RATE` | `<value>` | Use a fixed baud rate if defined, otherwise the value is dynamically given. |
-| `EMBEDDED_UTILS_AT_SLAVE_REPLY_END` | `<string>` | Reply ending string. |
+| `EMBEDDED_UTILS_AT_SLAVE_BUFFER_SIZE` | `<value>` | Internal RX buffer size of the AT slave driver. |
+| `EMBEDDED_UTILS_AT_SLAVE_COMMANDS_LIST_SIZE` | `<value>` | Maximum number of commands that can be registered. |
 | `EMBEDDED_UTILS_AT_SLAVE_FORCE_OK` | `undefined` / `defined` | Force status printing after command success. |
 | `EMBEDDED_UTILS_AT_SLAVE_INTERNAL_COMMANDS_ENABLE` | `undefined` / `defined` | Enable AT basic commands (ping, echo, etc.). |
-| `EMBEDDED_UTILS_AT_SLAVE_COMMANDS_LIST_SIZE` | `<value>` | Maximum number of commands that can be registered. |
-| `EMBEDDED_UTILS_AT_SLAVE_BUFFER_SIZE` | `<value>` | Internal RX buffer size of the AT slave driver. |
 | `EMBEDDED_UTILS_AT_SLAVE_BOARD_NAME` | `<value>` | Board name. |
 | `EMBEDDED_UTILS_AT_SLAVE_HW_VERSION_MAJOR` | `<value>` | Hardware major version. |
 | `EMBEDDED_UTILS_AT_SLAVE_HW_VERSION_MINOR` | `<value>` | Hardware minor version. |
@@ -56,12 +61,16 @@ cmake -DCMAKE_TOOLCHAIN_FILE="<toolchain_file_path>" \
       -DTOOLCHAIN_PATH="<arm-none-eabi-gcc_path>" \
       -DTYPES_PATH="<types_file_path>" \
       -DEMBEDDED_UTILS_HW_INTERFACE_ERROR_BASE_LAST=0 \
+      -DEMBEDDED_UTILS_AT_MASTER_INSTANCES_NUMBER=1 \
+      -DEMBEDDED_UTILS_AT_MASTER_BAUD_RATE=OFF \
+      -DEMBEDDED_UTILS_AT_MASTER_BUFFER_SIZE=128 \
+      -DEMBEDDED_UTILS_AT_MASTER_BUFFER_DEPTH=4 \
+      -DEMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER=1 \
       -DEMBEDDED_UTILS_AT_SLAVE_BAUD_RATE=OFF \
-      -DEMBEDDED_UTILS_AT_SLAVE_REPLY_END=\"\\r\\n\" \
+      -DEMBEDDED_UTILS_AT_SLAVE_BUFFER_SIZE=64 \
+      -DEMBEDDED_UTILS_AT_SLAVE_COMMANDS_LIST_SIZE=32 \
       -DEMBEDDED_UTILS_AT_SLAVE_FORCE_OK=ON
       -DEMBEDDED_UTILS_AT_SLAVE_INTERNAL_COMMANDS_ENABLE=ON \
-      -DEMBEDDED_UTILS_AT_SLAVE_COMMANDS_LIST_SIZE=32 \
-      -DEMBEDDED_UTILS_AT_SLAVE_BUFFER_SIZE=64 \
       -DEMBEDDED_UTILS_AT_SLAVE_BOARD_NAME=\"name\" \
       -DEMBEDDED_UTILS_AT_SLAVE_HW_VERSION_MAJOR=0 \
       -DEMBEDDED_UTILS_AT_SLAVE_HW_VERSION_MINOR=0 \
