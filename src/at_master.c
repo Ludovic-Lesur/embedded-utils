@@ -21,6 +21,10 @@
 
 #define AT_MASTER_INSTANCES_NUMBER_MAX      2
 
+#define AT_MASTER_COMMAND_ENDING_CR_LF      "\r\n"
+#define AT_MASTER_COMMAND_ENDING_CR         "\r"
+#define AT_MASTER_COMMAND_ENDING_LF         "\n"
+
 #define AT_MASTER_REPLY_PARSING_DELAY_MS    20
 #define AT_MASTER_REPLY_OK                  "OK"
 #define AT_MASTER_REPLY_ERROR               "ERROR"
@@ -58,6 +62,14 @@ typedef struct {
 /*******************************************************************/
 typedef struct {
     uint8_t terminal_instance;
+#ifdef AT_MASTER_DYNAMIC_COMMAND_ENDING
+    uint8_t command_ending_cr_enable;
+    uint8_t command_ending_lf_enable;
+#endif
+#ifdef AT_MASTER_DYNAMIC_REPLY_TRIGGER
+    uint8_t reply_trigger_cr_enable;
+    uint8_t reply_trigger_lf_enable;
+#endif
     AT_MASTER_reply_buffer_t reply[EMBEDDED_UTILS_AT_MASTER_BUFFER_DEPTH];
     volatile uint8_t reply_write_idx;
     volatile uint8_t reply_read_idx;
@@ -87,8 +99,16 @@ static void _AT_MASTER_rx_irq_callback(AT_MASTER_INSTANCE_MULTIPLE uint8_t data)
     uint32_t idx = AT_MASTER_CTX.reply[AT_MASTER_CTX.reply_write_idx].size;
     // Check instance.
     AT_MASTER_EXIT_INSTANCE(>= EMBEDDED_UTILS_AT_MASTER_INSTANCES_NUMBER);
-    // Check end marker.
+    // Check RX trigger
+#if ((defined EMBEDDED_UTILS_AT_MASTER_REPLY_TRIGGER_CR_ENABLE) && (defined EMBEDDED_UTILS_AT_MASTER_REPLY_TRIGGER_LF_ENABLE))
     if ((data == STRING_CHAR_CR) || (data == STRING_CHAR_LF)) {
+#elif (defined EMBEDDED_UTILS_AT_MASTER_REPLY_TRIGGER_CR_ENABLE)
+    if (data == STRING_CHAR_CR) {
+#elif (defined EMBEDDED_UTILS_AT_MASTER_REPLY_TRIGGER_LF_ENABLE)
+    if (data == STRING_CHAR_LF) {
+#else
+    if (((data == STRING_CHAR_CR) && (AT_MASTER_CTX.reply_trigger_cr_enable != 0)) || ((data == STRING_CHAR_LF) && (AT_MASTER_CTX.reply_trigger_lf_enable != 0))) {
+#endif
         // Set flag on current buffer.
         AT_MASTER_CTX.reply[AT_MASTER_CTX.reply_write_idx].buffer[idx] = STRING_CHAR_NULL;
         AT_MASTER_CTX.reply[AT_MASTER_CTX.reply_write_idx].line_end_flag = 1;
@@ -265,6 +285,14 @@ AT_MASTER_status_t AT_MASTER_init(AT_MASTER_INSTANCE_MULTIPLE AT_MASTER_configur
     }
     // Init context.
     AT_MASTER_CTX.terminal_instance = (configuration->terminal_instance);
+#ifdef AT_MASTER_DYNAMIC_COMMAND_ENDING
+    AT_MASTER_CTX.command_ending_cr_enable = (configuration->command_ending_cr_enable);
+    AT_MASTER_CTX.command_ending_lf_enable = (configuration->command_ending_lf_enable);
+#endif
+#ifdef AT_MASTER_DYNAMIC_REPLY_TRIGGER
+    AT_MASTER_CTX.reply_trigger_cr_enable = (configuration->reply_trigger_cr_enable);
+    AT_MASTER_CTX.reply_trigger_lf_enable = (configuration->reply_trigger_lf_enable);
+#endif
     AT_MASTER_FLUSH_REPLIES();
     // Init terminal.
     terminal_status = TERMINAL_open(AT_MASTER_CTX.terminal_instance, AT_MASTER_BAUD_RATE, AT_MASTER_IRQ_CALLBACK);
@@ -300,11 +328,30 @@ AT_MASTER_status_t AT_MASTER_send_command(AT_MASTER_INSTANCE_MULTIPLE AT_MASTER_
         status = AT_MASTER_ERROR_NULL_PARAMETER;
         goto errors;
     }
-    // Add command.
+    // Build command.
     terminal_status = TERMINAL_tx_buffer_flush(AT_MASTER_CTX.terminal_instance);
     TERMINAL_exit_error(AT_MASTER_ERROR_BASE_TERMINAL);
     terminal_status = TERMINAL_tx_buffer_add_string(AT_MASTER_CTX.terminal_instance, (command->syntax));
     TERMINAL_exit_error(AT_MASTER_ERROR_BASE_TERMINAL);
+#if ((defined EMBEDDED_UTILS_AT_MASTER_COMMAND_ENDING_CR_ENABLE) && (defined EMBEDDED_UTILS_AT_MASTER_COMMAND_ENDING_LF_ENABLE))
+    terminal_status = TERMINAL_tx_buffer_add_string(AT_MASTER_CTX.terminal_instance, AT_MASTER_COMMAND_ENDING_CR_LF);
+    TERMINAL_exit_error(AT_MASTER_ERROR_BASE_TERMINAL);
+#elif (defined EMBEDDED_UTILS_AT_MASTER_COMMAND_ENDING_CR_ENABLE)
+    terminal_status = TERMINAL_tx_buffer_add_string(AT_MASTER_CTX.terminal_instance, AT_MASTER_COMMAND_ENDING_CR);
+    TERMINAL_exit_error(AT_MASTER_ERROR_BASE_TERMINAL);
+#elif (defined EMBEDDED_UTILS_AT_MASTER_COMMAND_ENDING_LF_ENABLE)
+    terminal_status = TERMINAL_tx_buffer_add_string(AT_MASTER_CTX.terminal_instance, AT_MASTER_COMMAND_ENDING_LF);
+    TERMINAL_exit_error(AT_MASTER_ERROR_BASE_TERMINAL);
+#else
+    if (AT_MASTER_CTX.command_ending_cr_enable != 0) {
+        terminal_status = TERMINAL_tx_buffer_add_string(AT_MASTER_CTX.terminal_instance, AT_MASTER_COMMAND_ENDING_CR);
+        TERMINAL_exit_error(AT_MASTER_ERROR_BASE_TERMINAL);
+    }
+    if (AT_MASTER_CTX.command_ending_lf_enable != 0) {
+        terminal_status = TERMINAL_tx_buffer_add_string(AT_MASTER_CTX.terminal_instance, AT_MASTER_COMMAND_ENDING_LF);
+        TERMINAL_exit_error(AT_MASTER_ERROR_BASE_TERMINAL);
+    }
+#endif
     // Reset replies.
     AT_MASTER_FLUSH_REPLIES();
     // Send command.

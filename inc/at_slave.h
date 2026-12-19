@@ -58,7 +58,7 @@ typedef enum {
 #define AT_SLAVE_CHECK_INSTANCE(condition)
 #define AT_SLAVE_EXIT_INSTANCE(condition)
 #else
-#define AT_SLAVE_INSTANCE_SINGLE                int8_t instance
+#define AT_SLAVE_INSTANCE_SINGLE                uint8_t instance
 #define AT_SLAVE_INSTANCE_MULTIPLE              uint8_t instance,
 #define AT_SLAVE_INIT(c, p)                     AT_SLAVE_init(AT_SLAVE_INSTANCE, c, p)
 #define AT_SLAVE_DE_INIT()                      AT_SLAVE_de_init(AT_SLAVE_INSTANCE)
@@ -72,6 +72,12 @@ typedef enum {
 #define AT_SLAVE_REPLY_SEND()                   AT_SLAVE_reply_send(AT_SLAVE_INSTANCE)
 #define AT_SLAVE_CHECK_INSTANCE(condition)      { if (instance condition) { status = AT_SLAVE_ERROR_INSTANCE; goto errors; } }
 #define AT_SLAVE_EXIT_INSTANCE(condition)       { if (instance condition) { return; } }
+#endif
+#if (!(defined EMBEDDED_UTILS_AT_SLAVE_COMMAND_TRIGGER_CR_ENABLE) && !(defined EMBEDDED_UTILS_AT_SLAVE_COMMAND_TRIGGER_LF_ENABLE))
+#define AT_SLAVE_DYNAMIC_COMMAND_TRIGGER
+#endif
+#if (!(defined EMBEDDED_UTILS_AT_SLAVE_REPLY_ENDING_CR_ENABLE) && !(defined EMBEDDED_UTILS_AT_SLAVE_REPLY_ENDING_LF_ENABLE))
+#define AT_SLAVE_DYNAMIC_REPLY_ENDING
 #endif
 
 /*!******************************************************************
@@ -94,6 +100,14 @@ typedef struct {
     uint8_t terminal_instance;
 #ifndef EMBEDDED_UTILS_AT_SLAVE_BAUD_RATE
     uint32_t terminal_baud_rate;
+#endif
+#ifdef AT_SLAVE_DYNAMIC_COMMAND_TRIGGER
+    uint8_t command_trigger_cr_enable;
+    uint8_t command_trigger_lf_enable;
+#endif
+#ifdef AT_SLAVE_DYNAMIC_REPLY_ENDING
+    uint8_t reply_ending_cr_enable;
+    uint8_t reply_ending_lf_enable;
 #endif
     AT_SLAVE_process_callback_t process_callback;
 } AT_SLAVE_configuration_t;

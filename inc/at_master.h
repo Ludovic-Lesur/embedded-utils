@@ -56,6 +56,12 @@ typedef enum {
 #define AT_MASTER_CHECK_INSTANCE(condition)     { if (instance condition) { status = AT_MASTER_ERROR_INSTANCE; goto errors; } }
 #define AT_MASTER_EXIT_INSTANCE(condition)      { if (instance condition) { return; } }
 #endif
+#if (!(defined EMBEDDED_UTILS_AT_MASTER_COMMAND_ENDING_CR_ENABLE) && !(defined EMBEDDED_UTILS_AT_MASTER_COMMAND_ENDING_LF_ENABLE))
+#define AT_MASTER_DYNAMIC_COMMAND_ENDING
+#endif
+#if (!(defined EMBEDDED_UTILS_AT_MASTER_REPLY_TRIGGER_CR_ENABLE) && !(defined EMBEDDED_UTILS_AT_MASTER_REPLY_TRIGGER_LF_ENABLE))
+#define AT_MASTER_DYNAMIC_REPLY_TRIGGER
+#endif
 
 /*!******************************************************************
  * \fn AT_MASTER_configuration_t
@@ -65,6 +71,14 @@ typedef struct {
     uint8_t terminal_instance;
 #ifndef EMBEDDED_UTILS_AT_MASTER_BAUD_RATE
     uint32_t terminal_baud_rate;
+#endif
+#ifdef AT_MASTER_DYNAMIC_COMMAND_ENDING
+    uint8_t command_ending_cr_enable;
+    uint8_t command_ending_lf_enable;
+#endif
+#ifdef AT_MASTER_DYNAMIC_REPLY_TRIGGER
+    uint8_t reply_trigger_cr_enable;
+    uint8_t reply_trigger_lf_enable;
 #endif
 } AT_MASTER_configuration_t;
 

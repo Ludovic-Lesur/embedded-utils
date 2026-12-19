@@ -26,27 +26,23 @@
 #define AT_SLAVE_REPLY_OK                   "OK"
 #define AT_SLAVE_REPLY_ERROR                "ERROR:"
 #define AT_SLAVE_REPLY_TAB                  "    "
+#define AT_SLAVE_REPLY_ENDING_CR_LF         "\r\n"
+#define AT_SLAVE_REPLY_ENDING_CR            "\r"
+#define AT_SLAVE_REPLY_ENDING_LF            "\n"
 
 #if (EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER == 1)
 #define AT_SLAVE_CTX                        at_slave_ctx
 #define AT_SLAVE_IRQ_CALLBACK               &_AT_SLAVE_rx_irq_callback
-#define AT_SLAVE_REPLY_ADD_STRING(s)        AT_SLAVE_reply_add_string(s)
-#define AT_SLAVE_REPLY_ADD_INTEGER(v, f, p) AT_SLAVE_reply_add_integer(v, f, p)
-#define AT_SLAVE_REPLY_SEND()               AT_SLAVE_reply_send()
 #define AT_SLAVE_PROCESS_CALLBACK()         AT_SLAVE_CTX.process_callback()
-#define AT_SLAVE_REGISTER_COMMAND(c)        AT_SLAVE_register_command(c)
 #define AT_SLAVE_COMMAND_CALLBACK()         callback()
 #define AT_SLAVE_RESET_PARSER()             _AT_reset_parser()
 #define AT_SLAVE_PRINT_OK()                 _AT_print_ok()
 #define AT_SLAVE_PRINT_ERROR(s)             _AT_print_error(s)
 #else
+#define AT_SLAVE_INSTANCE                   instance
 #define AT_SLAVE_CTX                        at_slave_ctx[instance]
 #define AT_SLAVE_IRQ_CALLBACK               AT_SLAVE_RX_IRQ_CALLBACK[instance]
-#define AT_SLAVE_REPLY_ADD_STRING(s)        AT_SLAVE_reply_add_string(instance, s)
-#define AT_SLAVE_REPLY_ADD_INTEGER(v, f, p) AT_SLAVE_reply_add_integer(instance, v, f, p)
-#define AT_SLAVE_REPLY_SEND()               AT_SLAVE_reply_send(instance)
 #define AT_SLAVE_PROCESS_CALLBACK()         AT_SLAVE_CTX.process_callback(instance)
-#define AT_SLAVE_REGISTER_COMMAND(c)        AT_SLAVE_register_command(instance, c)
 #define AT_SLAVE_COMMAND_CALLBACK()         callback(instance)
 #define AT_SLAVE_RESET_PARSER()             _AT_reset_parser(instance)
 #define AT_SLAVE_PRINT_OK()                 _AT_print_ok(instance)
@@ -76,9 +72,17 @@ typedef union {
 
 /*******************************************************************/
 typedef struct {
-    volatile AT_SLAVE_flags_t flags;
-    AT_SLAVE_process_callback_t process_callback;
     uint8_t terminal_instance;
+#ifdef AT_SLAVE_DYNAMIC_COMMAND_TRIGGER
+    uint8_t command_trigger_cr_enable;
+    uint8_t command_trigger_lf_enable;
+#endif
+#ifdef AT_SLAVE_DYNAMIC_REPLY_ENDING
+    uint8_t reply_ending_cr_enable;
+    uint8_t reply_ending_lf_enable;
+#endif
+    AT_SLAVE_process_callback_t process_callback;
+    volatile AT_SLAVE_flags_t flags;
     const AT_SLAVE_command_t* commands_list[EMBEDDED_UTILS_AT_SLAVE_COMMANDS_LIST_SIZE];
     uint8_t commands_count;
     char_t rx_buffer[EMBEDDED_UTILS_AT_SLAVE_BUFFER_SIZE];
@@ -142,8 +146,16 @@ static TERMINAL_rx_irq_cb_t AT_SLAVE_RX_IRQ_CALLBACK[AT_SLAVE_INSTANCES_NUMBER_M
 static void _AT_SLAVE_rx_irq_callback(AT_SLAVE_INSTANCE_MULTIPLE uint8_t data) {
     // Ignore null data.
     if ((data == 0x00) || (AT_SLAVE_CTX.flags.irq_enable == 0)) goto errors;
-    // Check end marker.
+    // Check RX trigger
+#if ((defined EMBEDDED_UTILS_AT_SLAVE_COMMAND_TRIGGER_CR_ENABLE) && (defined EMBEDDED_UTILS_AT_SLAVE_COMMAND_TRIGGER_LF_ENABLE))
     if ((data == STRING_CHAR_CR) || (data == STRING_CHAR_LF)) {
+#elif (defined EMBEDDED_UTILS_AT_SLAVE_COMMAND_TRIGGER_CR_ENABLE)
+    if (data == STRING_CHAR_CR) {
+#elif (defined EMBEDDED_UTILS_AT_SLAVE_COMMAND_TRIGGER_LF_ENABLE)
+    if (data == STRING_CHAR_LF) {
+#else
+    if (((data == STRING_CHAR_CR) && (AT_SLAVE_CTX.command_trigger_cr_enable != 0)) || ((data == STRING_CHAR_LF) && (AT_SLAVE_CTX.command_trigger_lf_enable != 0))) {
+#endif
         // Set flag.
         AT_SLAVE_CTX.flags.process = 1;
         // Ask for processing.
@@ -335,9 +347,17 @@ AT_SLAVE_status_t AT_SLAVE_init(AT_SLAVE_INSTANCE_MULTIPLE AT_SLAVE_configuratio
         goto errors;
     }
     // Init context.
-    AT_SLAVE_CTX.flags.all = 0;
-    AT_SLAVE_CTX.process_callback = (configuration->process_callback);
     AT_SLAVE_CTX.terminal_instance = (configuration->terminal_instance);
+    AT_SLAVE_CTX.process_callback = (configuration->process_callback);
+#ifdef AT_SLAVE_DYNAMIC_COMMAND_TRIGGER
+    AT_SLAVE_CTX.command_trigger_cr_enable = (configuration->command_trigger_cr_enable);
+    AT_SLAVE_CTX.command_trigger_lf_enable = (configuration->command_trigger_lf_enable);
+#endif
+#ifdef AT_SLAVE_DYNAMIC_REPLY_ENDING
+    AT_SLAVE_CTX.reply_ending_cr_enable = (configuration->reply_ending_cr_enable);
+    AT_SLAVE_CTX.reply_ending_lf_enable = (configuration->reply_ending_lf_enable);
+#endif
+    AT_SLAVE_CTX.flags.all = 0;
     for (idx = 0; idx < EMBEDDED_UTILS_AT_SLAVE_COMMANDS_LIST_SIZE; idx++) {
         AT_SLAVE_CTX.commands_list[idx] = NULL;
     }
@@ -517,7 +537,7 @@ AT_SLAVE_status_t AT_SLAVE_delay_milliseconds(AT_SLAVE_INSTANCE_MULTIPLE uint32_
     AT_SLAVE_status_t status = AT_SLAVE_SUCCESS;
     TERMINAL_status_t terminal_status = TERMINAL_SUCCESS;
     // Check instance.
-    AT_SLAVE_EXIT_INSTANCE();
+    AT_SLAVE_CHECK_INSTANCE();
     // Perform delay.
     terminal_status = TERMINAL_delay_milliseconds(AT_SLAVE_CTX.terminal_instance, delay_ms);
     TERMINAL_exit_error(AT_SLAVE_ERROR_BASE_TERMINAL);
@@ -553,6 +573,20 @@ void AT_SLAVE_reply_add_byte_array(AT_SLAVE_INSTANCE_MULTIPLE uint8_t* data, uin
 void AT_SLAVE_reply_send(AT_SLAVE_INSTANCE_SINGLE) {
     // Check instance.
     AT_SLAVE_EXIT_INSTANCE();
+#if ((defined EMBEDDED_UTILS_AT_SLAVE_REPLY_ENDING_CR_ENABLE) && (defined EMBEDDED_UTILS_AT_SLAVE_REPLY_ENDING_LF_ENABLE))
+    TERMINAL_tx_buffer_add_string(AT_SLAVE_CTX.terminal_instance, AT_SLAVE_REPLY_ENDING_CR_LF);
+#elif (defined EMBEDDED_UTILS_AT_SLAVE_REPLY_ENDING_CR_ENABLE)
+    TERMINAL_tx_buffer_add_string(AT_SLAVE_CTX.terminal_instance, AT_SLAVE_REPLY_ENDING_CR);
+#elif (defined EMBEDDED_UTILS_AT_SLAVE_REPLY_ENDING_LF_ENABLE)
+    TERMINAL_tx_buffer_add_string(AT_SLAVE_CTX.terminal_instance, AT_SLAVE_REPLY_ENDING_LF);
+#else
+    if (AT_SLAVE_CTX.reply_ending_cr_enable != 0) {
+        TERMINAL_tx_buffer_add_string(AT_SLAVE_CTX.terminal_instance, AT_SLAVE_REPLY_ENDING_CR);
+    }
+    if (AT_SLAVE_CTX.reply_ending_lf_enable != 0) {
+        TERMINAL_tx_buffer_add_string(AT_SLAVE_CTX.terminal_instance, AT_SLAVE_REPLY_ENDING_LF);
+    }
+#endif
     // Send buffer.
     TERMINAL_tx_buffer_send(AT_SLAVE_CTX.terminal_instance);
     TERMINAL_tx_buffer_flush(AT_SLAVE_CTX.terminal_instance);
