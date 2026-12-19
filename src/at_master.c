@@ -85,6 +85,8 @@ static TERMINAL_rx_irq_cb_t AT_MASTER_RX_IRQ_CALLBACK[AT_MASTER_INSTANCES_NUMBER
 static void _AT_MASTER_rx_irq_callback(AT_MASTER_INSTANCE_MULTIPLE uint8_t data) {
     // Read current index.
     uint32_t idx = AT_MASTER_CTX.reply[AT_MASTER_CTX.reply_write_idx].size;
+    // Check instance.
+    AT_MASTER_EXIT_INSTANCE(>= EMBEDDED_UTILS_AT_MASTER_INSTANCES_NUMBER);
     // Check end marker.
     if ((data == STRING_CHAR_CR) || (data == STRING_CHAR_LF)) {
         // Set flag on current buffer.
@@ -254,6 +256,8 @@ AT_MASTER_status_t AT_MASTER_init(AT_MASTER_INSTANCE_MULTIPLE AT_MASTER_configur
     // Local variables.
     AT_MASTER_status_t status = AT_MASTER_SUCCESS;
     TERMINAL_status_t terminal_status = TERMINAL_SUCCESS;
+    // Check instance.
+    AT_MASTER_CHECK_INSTANCE(>= EMBEDDED_UTILS_AT_MASTER_INSTANCES_NUMBER);
     // Check parameter.
     if (configuration == NULL) {
         status = AT_MASTER_ERROR_NULL_PARAMETER;
@@ -274,6 +278,8 @@ AT_MASTER_status_t AT_MASTER_de_init(AT_MASTER_INSTANCE_SINGLE) {
     // Local variables.
     AT_MASTER_status_t status = AT_MASTER_SUCCESS;
     TERMINAL_status_t terminal_status = TERMINAL_SUCCESS;
+    // Check instance.
+    AT_MASTER_CHECK_INSTANCE(>= EMBEDDED_UTILS_AT_MASTER_INSTANCES_NUMBER);
     // Release low level interface.
     // Release bus terminal.
     terminal_status = TERMINAL_close(AT_MASTER_CTX.terminal_instance);
@@ -287,6 +293,8 @@ AT_MASTER_status_t AT_MASTER_send_command(AT_MASTER_INSTANCE_MULTIPLE AT_MASTER_
     // Local variables.
     AT_MASTER_status_t status = AT_MASTER_SUCCESS;
     TERMINAL_status_t terminal_status = TERMINAL_SUCCESS;
+    // Check instance.
+    AT_MASTER_CHECK_INSTANCE(>= EMBEDDED_UTILS_AT_MASTER_INSTANCES_NUMBER);
     // Check parameters.
     if ((command == NULL) || (reply_status == NULL)) {
         status = AT_MASTER_ERROR_NULL_PARAMETER;
@@ -318,6 +326,8 @@ AT_MASTER_status_t AT_MASTER_set_destination_address(AT_MASTER_INSTANCE_MULTIPLE
     // Local variables.
     AT_MASTER_status_t status = AT_MASTER_SUCCESS;
     TERMINAL_status_t terminal_status = TERMINAL_SUCCESS;
+    // Check instance.
+    AT_MASTER_CHECK_INSTANCE(>= EMBEDDED_UTILS_AT_MASTER_INSTANCES_NUMBER);
     // Set address.
     terminal_status = TERMINAL_set_destination_address(AT_MASTER_CTX.terminal_instance, destination_address);
     TERMINAL_exit_error(AT_MASTER_ERROR_BASE_TERMINAL);
@@ -332,7 +342,7 @@ errors:
 #error "embedded-utils: Terminal instance missing for AT master driver"
 #endif
 #if (EMBEDDED_UTILS_AT_MASTER_INSTANCES_NUMBER > AT_MASTER_INSTANCES_NUMBER_MAX)
-#error "embedded-utils: AT slave driver only supports 2 instances"
+#error "embedded-utils: Two many AT master instances"
 #endif
 
 #endif /* EMBEDDED_UTILS_AT_MASTER_DRIVER_DISABLE */

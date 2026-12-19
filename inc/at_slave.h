@@ -55,6 +55,8 @@ typedef enum {
 #define AT_SLAVE_REPLY_ADD_INTEGER(v, f, p)     AT_SLAVE_reply_add_integer(v, f, p)
 #define AT_SLAVE_REPLY_BYTE_ARRAY(d, s, p)      AT_SLAVE_reply_add_byte_array(d, s, p)
 #define AT_SLAVE_REPLY_SEND()                   AT_SLAVE_reply_send()
+#define AT_SLAVE_CHECK_INSTANCE(condition)
+#define AT_SLAVE_EXIT_INSTANCE(condition)
 #else
 #define AT_SLAVE_INSTANCE_SINGLE                int8_t instance
 #define AT_SLAVE_INSTANCE_MULTIPLE              uint8_t instance,
@@ -68,6 +70,8 @@ typedef enum {
 #define AT_SLAVE_REPLY_ADD_INTEGER(v, f, p)     AT_SLAVE_reply_add_integer(AT_SLAVE_INSTANCE, v, f, p)
 #define AT_SLAVE_REPLY_BYTE_ARRAY(d, s, p)      AT_SLAVE_reply_add_byte_array(AT_SLAVE_INSTANCE, d, s, p)
 #define AT_SLAVE_REPLY_SEND()                   AT_SLAVE_reply_send(AT_SLAVE_INSTANCE)
+#define AT_SLAVE_CHECK_INSTANCE(condition)      { if (instance condition) { status = AT_SLAVE_ERROR_INSTANCE; goto errors; } }
+#define AT_SLAVE_EXIT_INSTANCE(condition)       { if (instance condition) { return; } }
 #endif
 
 /*!******************************************************************

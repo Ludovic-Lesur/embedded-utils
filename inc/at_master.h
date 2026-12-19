@@ -24,6 +24,7 @@
 typedef enum {
     // Driver errors.
     AT_MASTER_SUCCESS = 0,
+    AT_MASTER_ERROR_INSTANCE,
     AT_MASTER_ERROR_NULL_PARAMETER,
     AT_MASTER_ERROR_REPLY_TYPE,
     // Low level drivers errors.
@@ -43,6 +44,8 @@ typedef enum {
 #define AT_MASTER_DE_INIT()                     AT_MASTER_de_init()
 #define AT_MASTER_SEND_COMMAND(c, d, s, r)      AT_MASTER_send_command(c, d, s, r)
 #define AT_MASTER_SET_DESTINATION_ADDRESS(a)    AT_MASTER_set_destination_address(a)
+#define AT_MASTER_CHECK_INSTANCE(condition)
+#define AT_MASTER_EXIT_INSTANCE(condition)
 #else
 #define AT_MASTER_INSTANCE_SINGLE               uint8_t instance
 #define AT_MASTER_INSTANCE_MULTIPLE             uint8_t instance,
@@ -50,6 +53,8 @@ typedef enum {
 #define AT_MASTER_DE_INIT()                     AT_MASTER_de_init(AT_MASTER_INSTANCE)
 #define AT_MASTER_SEND_COMMAND(c, d, s, r)      AT_MASTER_send_command(AT_MASTER_INSTANCE, c, d, s, r)
 #define AT_MASTER_SET_DESTINATION_ADDRESS(a)    AT_MASTER_set_destination_address(AT_MASTER_INSTANCE, a)
+#define AT_MASTER_CHECK_INSTANCE(condition)     { if (instance condition) { status = AT_MASTER_ERROR_INSTANCE; goto errors; } }
+#define AT_MASTER_EXIT_INSTANCE(condition)      { if (instance condition) { return; } }
 #endif
 
 /*!******************************************************************

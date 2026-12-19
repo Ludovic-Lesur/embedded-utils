@@ -138,29 +138,6 @@ static TERMINAL_rx_irq_cb_t AT_SLAVE_RX_IRQ_CALLBACK[AT_SLAVE_INSTANCES_NUMBER_M
 
 /*** AT SLAVE local functions ***/
 
-#if (EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER == 1)
-
-#define AT_SLAVE_CHECK_INSTANCE(void)
-#define AT_SLAVE_EXIT_INSTANCE(void)
-
-#else
-
-/*******************************************************************/
-#define AT_SLAVE_CHECK_INSTANCE(void) { \
-    if (instance >= EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER) { \
-        status = AT_SLAVE_ERROR_INSTANCE; \
-        goto errors; \
-    } \
-}
-
-/*******************************************************************/
-#define AT_SLAVE_EXIT_INSTANCE(void) { \
-    if (instance >= EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER) { \
-        return; \
-    } \
-}
-#endif
-
 /*******************************************************************/
 static void _AT_SLAVE_rx_irq_callback(AT_SLAVE_INSTANCE_MULTIPLE uint8_t data) {
     // Ignore null data.
@@ -206,7 +183,7 @@ static AT_SLAVE_status_t _AT_SLAVE_print_commands_list(AT_SLAVE_INSTANCE_SINGLE)
     AT_SLAVE_status_t status = AT_SLAVE_SUCCESS;
     uint8_t idx = 0;
     // Check instance.
-    AT_SLAVE_CHECK_INSTANCE();
+    AT_SLAVE_CHECK_INSTANCE(>= EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER);
     // List all commands registered in the current instance.
     for (idx = 0; idx < AT_SLAVE_CTX.commands_count; idx++) {
         // Print syntax.
@@ -235,7 +212,7 @@ static AT_SLAVE_status_t _AT_SLAVE_print_error_stack(AT_SLAVE_INSTANCE_SINGLE) {
     ERROR_code_t error = EMBEDDED_UTILS_ERROR_STACK_SUCCESS_VALUE;
     uint32_t count = 0;
     // Check instance.
-    AT_SLAVE_CHECK_INSTANCE();
+    AT_SLAVE_CHECK_INSTANCE(>= EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER);
 #ifdef EMBEDDED_UTILS_ERROR_STACK_SIGFOX
     // Import Sigfox errors into MCU stack.
     ERROR_import_sigfox_stack();
@@ -269,7 +246,7 @@ static AT_SLAVE_status_t _AT_SLAVE_print_informations(AT_SLAVE_INSTANCE_SINGLE) 
     // Local variables.
     AT_SLAVE_status_t status = AT_SLAVE_SUCCESS;
     // Check instance.
-    AT_SLAVE_CHECK_INSTANCE();
+    AT_SLAVE_CHECK_INSTANCE(>= EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER);
     // Print board name.
 #ifdef EMBEDDED_UTILS_AT_SLAVE_BOARD_NAME
     AT_SLAVE_REPLY_ADD_STRING(EMBEDDED_UTILS_AT_SLAVE_BOARD_NAME);
@@ -347,7 +324,7 @@ AT_SLAVE_status_t AT_SLAVE_init(AT_SLAVE_INSTANCE_MULTIPLE AT_SLAVE_configuratio
     TERMINAL_status_t terminal_status = TERMINAL_SUCCESS;
     uint8_t idx = 0;
     // Check instance.
-    AT_SLAVE_CHECK_INSTANCE();
+    AT_SLAVE_CHECK_INSTANCE(>= EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER);
     // Check parameters.
     if ((configuration == NULL) || (parser_context_ptr == NULL)) {
         status = AT_SLAVE_ERROR_NULL_PARAMETER;
@@ -392,7 +369,7 @@ AT_SLAVE_status_t AT_SLAVE_de_init(AT_SLAVE_INSTANCE_SINGLE) {
     AT_SLAVE_status_t status = AT_SLAVE_SUCCESS;
     TERMINAL_status_t terminal_status = TERMINAL_SUCCESS;
     // Check instance.
-    AT_SLAVE_CHECK_INSTANCE();
+    AT_SLAVE_CHECK_INSTANCE(>= EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER);
     // Disable interrupt.
     AT_SLAVE_CTX.flags.irq_enable = 0;
     // Disable receiver.
@@ -411,7 +388,7 @@ AT_SLAVE_status_t AT_SLAVE_process(AT_SLAVE_INSTANCE_SINGLE) {
     PARSER_mode_t parser_mode = PARSER_MODE_STRICT;
     uint8_t command_idx = 0;
     // Check instance.
-    AT_SLAVE_CHECK_INSTANCE();
+    AT_SLAVE_CHECK_INSTANCE(>= EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER);
     // Check process flag.
     if (AT_SLAVE_CTX.flags.process == 0) goto errors;
     // Disable interrupt and clear flag.
@@ -473,7 +450,7 @@ AT_SLAVE_status_t AT_SLAVE_register_command(AT_SLAVE_INSTANCE_MULTIPLE const AT_
     uint8_t idx = 0;
     uint8_t register_success = 0;
     // Check instance.
-    AT_SLAVE_CHECK_INSTANCE();
+    AT_SLAVE_CHECK_INSTANCE(>= EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER);
     // Check parameter.
     if (command == NULL) {
         status = AT_SLAVE_ERROR_NULL_PARAMETER;
@@ -506,7 +483,7 @@ AT_SLAVE_status_t AT_SLAVE_unregister_command(AT_SLAVE_INSTANCE_MULTIPLE const A
     uint8_t idx = 0;
     uint8_t unregister_success = 0;
     // Check instance.
-    AT_SLAVE_CHECK_INSTANCE();
+    AT_SLAVE_CHECK_INSTANCE(>= EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER);
     // Check parameter.
     if (command == NULL) {
         status = AT_SLAVE_ERROR_NULL_PARAMETER;
@@ -592,7 +569,7 @@ void AT_SLAVE_reply_send(AT_SLAVE_INSTANCE_SINGLE) {
 #error "embedded-utils: Terminal instance missing for AT slave driver"
 #endif
 #if (EMBEDDED_UTILS_AT_SLAVE_INSTANCES_NUMBER > AT_SLAVE_INSTANCES_NUMBER_MAX)
-#error "embedded-utils: AT slave driver only supports 2 instances"
+#error "embedded-utils: Two many AT slave instances"
 #endif
 
 #endif /* EMBEDDED_UTILS_AT_SLAVE_DRIVER_DISABLE */

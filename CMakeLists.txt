@@ -89,6 +89,7 @@ endif()
 # Source files list.
 target_sources(${PROJECT_NAME}
     PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/at_master.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/at_slave.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/error.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/maths.c
