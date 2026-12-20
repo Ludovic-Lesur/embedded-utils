@@ -18,8 +18,8 @@ The driver relies on:
 | `EMBEDDED_UTILS_AT_MASTER_DRIVER_DISABLE` | `defined` / `undefined` | Disable the AT master driver. |
 | `EMBEDDED_UTILS_AT_MASTER_INSTANCES_NUMBER` | `<value>` | Number of AT master instances to use. |
 | `EMBEDDED_UTILS_AT_MASTER_BAUD_RATE` | `<value>` | Use a fixed baud rate if defined, otherwise the value is dynamically given. |
-| `EMBEDDED_UTILS_AT_MASTER_BUFFER_SIZE` `<value>` | Internal RX buffer size of the AT master driver. |
-| `EMBEDDED_UTILS_AT_MASTER_BUFFER_DEPTH` `<value>` | Internal RX buffer depth of the AT master driver. |
+| `EMBEDDED_UTILS_AT_MASTER_BUFFER_SIZE` | `<value>` | Internal RX buffer size of the AT master driver. |
+| `EMBEDDED_UTILS_AT_MASTER_BUFFER_DEPTH` | `<value>` | Internal RX buffer depth of the AT master driver. |
 | `EMBEDDED_UTILS_AT_MASTER_COMMAND_ENDING_CR_ENABLE` | `defined` / `undefined` | Add CR character at the end of each command. |
 | `EMBEDDED_UTILS_AT_MASTER_COMMAND_ENDING_LF_ENABLE` | `defined` / `undefined` | Add LF character at the end of each command. |
 | `EMBEDDED_UTILS_AT_MASTER_REPLY_TRIGGER_CR_ENABLE` | `defined` / `undefined` | Enable CR character detection in slave reply. |
