@@ -380,6 +380,20 @@ errors:
 }
 #endif
 
+/*******************************************************************/
+AT_MASTER_status_t AT_MASTER_delay_milliseconds(AT_MASTER_INSTANCE_MULTIPLE uint32_t delay_ms) {
+    // Local variables.
+    AT_MASTER_status_t status = AT_MASTER_SUCCESS;
+    TERMINAL_status_t terminal_status = TERMINAL_SUCCESS;
+    // Check instance.
+    AT_MASTER_CHECK_INSTANCE();
+    // Perform delay.
+    terminal_status = TERMINAL_delay_milliseconds(AT_MASTER_CTX.terminal_instance, delay_ms);
+    TERMINAL_exit_error(AT_MASTER_ERROR_BASE_TERMINAL);
+errors:
+    return status;
+}
+
 /*** AT MASTER compilation flags check ***/
 
 #if (EMBEDDED_UTILS_TERMINAL_INSTANCES_NUMBER == 0)

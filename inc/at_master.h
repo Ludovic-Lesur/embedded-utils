@@ -179,6 +179,16 @@ AT_MASTER_status_t AT_MASTER_send_command(AT_MASTER_INSTANCE_MULTIPLE AT_MASTER_
 AT_MASTER_status_t AT_MASTER_set_destination_address(AT_MASTER_INSTANCE_MULTIPLE uint8_t destination_address);
 #endif
 
+/*!******************************************************************
+ * \fn AT_MASTER_status_t AT_MASTER_delay_milliseconds(AT_MASTER_INSTANCE_MULTIPLE uint32_t delay_ms)
+ * \brief Delay function.
+ * \param[in]   instance: AT instance to use.
+ * \param[in]   delay_ms: Delay to wait in ms.
+ * \param[out]  none
+ * \retval      Function execution status.
+ *******************************************************************/
+AT_MASTER_status_t AT_MASTER_delay_milliseconds(AT_MASTER_INSTANCE_MULTIPLE uint32_t delay_ms);
+
 /*******************************************************************/
 #define AT_MASTER_exit_error(base) { ERROR_check_exit(at_master_status, AT_MASTER_SUCCESS, base) }
 
